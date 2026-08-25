@@ -1,4 +1,4 @@
-# AI-Based-Stroke-Diagnostic-aid-system
+# Stroke-Diagnosis-System
 
 > ResNeXt와 U-Net 모델을 융합하여 뇌 CT 이미지로부터 뇌졸중 여부를 판별하고 병변 부위를 정량적으로 분석·시각화하는 통합 진단 보조 시스템
 
@@ -14,6 +14,12 @@ CT 이미지 입력 시 정상, 출혈성, 허혈성 뇌졸중을 자동으로 �
   - 출혈성: ABC/2 공식 및 Convex Hull 알고리즘을 활용한 출혈량(cc) 산출 및 중증도 판정
 - **PyQt5 기반 통합 사용자 인터페이스(UI)**: 의료진과 사용자가 환자 정보 입력, 이미지 로드, 분석 결과를 손쉽게 확인할 수 있는 직관적인 데스크톱 GUI 제공
 
+## 💾 Model Weights (Pre-trained Models)
+프로젝트 구동에 필요한 딥러닝 모델 가중치 파일(`.pth`)은 깃허브 용량 제한(25MB 초과)으로 인해 아래 구글 드라이브 링크를 통해 제공됩니다.
+
+- **[CNN 분류 모델 가중치 다운로드](https://drive.google.com/drive/folders/1wIZMF5q6qcRiqW9tgTAJx1U1pMZq4Uk3?usp=drive_link)**
+- **[U-Net 세그멘테이션 모델 가중치 다운로드](https://drive.google.com/drive/folders/1r8Cw7ZvKMOLe6HLExbLCxyYarkslqyHA?usp=drive_link)**
+
 ## Tech Stack
 - **AI & Deep Learning**: PyTorch, torchvision, segmentation-models-pytorch (SMP), Albumentations
 - **Image Processing & Analysis**: OpenCV, NumPy, SciPy (ConvexHull)
@@ -24,12 +30,3 @@ CT 이미지 입력 시 정상, 출혈성, 허혈성 뇌졸중을 자동으로 �
 - 뇌 CT 이미지 전처리 파이프라인 구축 (해상도 표준화 및 이진 마스크 변환)
 - U-Net 기반 병변 위치 탐지 및 세그멘테이션 모델 개발 및 학습 수행
 - PyQt5를 활용한 UI 디자인 시스템 구조 설계 및 프론트엔드-모델 간 통합 구현 총괄
-
-## Motivation
-컴퓨터단층촬영(CT) 영상만으로는 뇌졸중 병변을 정확히 판별하기 어렵고 진단 편차가 발생할 수 있다는 점에 착안하였습니다. 
-특히 허혈성 및 출혈성 뇌졸중의 신속한 초기 진단과 골든타임 확보를 돕고, 의료 인프라가 부족한 환경에서도 균등한 진단 품질을 제공할 수 있는 자동화된 보조 진단 시스템을 구축하고자 본 프로젝트를 기획하였습니다.
-
-## Expected Impact
-- 응급 상황 시 객관적이고 빠른 병변 분석을 통해 의료진의 진단 정확도 및 골든타임 확보 기여
-- 숙련되지 않은 의료진에게도 신뢰성 있는 진단 보조 수단 제공
-- 환자와 보호자가 직관적으로 이해할 수 있는 시각화 및 정량 지표 제공
