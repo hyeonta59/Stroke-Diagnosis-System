@@ -49,6 +49,18 @@
 
 ---
 
+## 🏗️ System Architecture
+
+<img width="662" height="487" alt="image" src="https://github.com/user-attachments/assets/b29e241a-02bf-4950-b842-8834754a6f86" />
+
+뇌 CT 입력 영상에 대해 분류 모델과 세그멘테이션 모델을 거쳐 병변 시각화와 정량 지표를 도출하고 PyQt5 GUI로 전달하는 분석 파이프라인 구조입니다.
+
+- **분류 파이프라인:** CNN 기반 모델(ResNeXt50_32x4d)을 통한 정상·출혈성·허혈성 뇌졸중 자동 분류
+- **세그멘테이션 파이프라인:** U-Net(ResNet34) 기반 뇌 CT 병변 영역 추출 및 오버레이 시각화
+- **정량 분석 및 GUI:** 허혈성 병변 면적 비율 및 진행 단계 산출, 출혈량(cc) 계산 및 PyQt5 화면 출력
+
+---
+
 ## 📊 Dataset
 
 Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미지를 활용해 전처리, 모델 학습, 그리고 PyQt5 GUI 기반 진단 흐름까지 이어지도록 구성했습니다.
@@ -86,8 +98,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - HSV 색상 범위를 이용한 오버레이 영역 추출
 - 병변 영역을 학습용 마스크 데이터로 변환
 - CT 영상과 마스크 이미지의 크기 및 위치 정렬
-
-(HSV 색상 범위에 따른 마스크 추출 과정 또는 추출 전후 이미지)
 
 ### 3. 이미지 크기 조정 및 데이터 변환
 
@@ -158,149 +168,6 @@ transform_val = transforms.Compose([
 - **출혈성 분석:** 병변 영역 기반 출혈량(cc) 계산 및 중증도 판정
 - **결과 제공:** 분석 결과를 PyQt5 GUI로 전달
 
-(병변 영역 추출부터 면적 및 출혈량 계산까지의 처리 흐름도)
-
----
-
-## 🔬 Model Training
-
-### 1. U-Net 모델 학습 환경
-
-| 항목 | 설정 |
-| --- | --- |
-| **모델** | U-Net |
-| **Encoder** | ResNet34 |
-| **Input Size** | 256×256 |
-| **Loss Function** | BCEWithLogitsLoss + Dice Loss |
-| **Optimizer** | Adam |
-| **Learning Rate** | (실제 사용한 학습률 입력) |
-| **Batch Size** | (실제 배치 크기 입력) |
-| **Epoch** | (실제 학습 횟수 입력) |
-| **Train / Validation** | 80:20 |
-| **Random Seed** | 42 |
-| **Training Environment** | Google Colab |
-
-### 2. 모델 학습 과정
-
-- CT 영상과 병변 마스크 데이터 입력
-- U-Net 모델 및 ResNet34 인코더 구성
-- BCE Loss와 Dice Loss를 결합한 손실 함수 적용
-- Adam Optimizer를 통한 가중치 업데이트
-- 학습 데이터와 검증 데이터의 손실 변화 확인
-- 학습 완료 후 모델 가중치 저장
-
-(모델 학습 코드 또는 Google Colab 학습 화면)
-
-(학습 Epoch별 Train Loss 및 Validation Loss 그래프)
-
-(학습 과정 중 모델 성능 변화 그래프)
-
-### 3. 학습 결과
-
-| 항목 | 결과 |
-| --- | --- |
-| **최종 Train Loss** | (실제 결과 입력) |
-| **최종 Validation Loss** | (실제 결과 입력) |
-| **Best Epoch** | (최적 성능을 기록한 Epoch 입력) |
-| **Best Validation Loss** | (실제 결과 입력) |
-| **학습 소요 시간** | (실제 학습 시간 입력) |
-
-(최종 학습 결과 또는 가장 성능이 좋았던 모델의 결과 화면)
-
----
-
-## 📈 Model Performance
-
-모델 학습 이후 검증 데이터를 활용하여 분류 및 병변 세그멘테이션 성능을 평가했습니다.
-
-### 1. CNN 분류 모델 성능
-
-- **모델:** ResNeXt50_32x4d
-- **담당:** 팀원
-
-| 평가 지표 | 결과 |
-| --- | --- |
-| **Accuracy** | (실제 측정값) |
-| **Precision** | (실제 측정값) |
-| **Recall** | (실제 측정값) |
-| **F1-score** | (실제 측정값) |
-
-(Confusion Matrix 이미지)
-
-(클래스별 Precision, Recall, F1-score 결과표)
-
-(정상·출혈성·허혈성 분류 예측 결과 이미지)
-
-### 2. U-Net 세그멘테이션 모델 성능
-
-- **모델:** U-Net (ResNet34 Encoder)
-- **담당:** 본인
-
-| 평가 지표 | 결과 |
-| --- | --- |
-| **Dice Score** | (실제 측정값) |
-| **IoU** | (실제 측정값) |
-| **Validation Loss** | (실제 측정값) |
-
-(학습 및 검증 성능 평가 결과)
-
-(Ground Truth와 Prediction의 병변 영역 비교 이미지)
-
-### 3. 모델 예측 결과 비교
-
-(원본 CT 이미지 / 실제 병변 마스크 / 모델 예측 마스크 / 오버레이 결과를 나란히 배치)
-
-(정상·출혈성·허혈성 각각의 실제 예측 결과 이미지)
-
----
-
-## 🔍 Inference & Visualization
-
-학습된 CNN 분류 모델과 U-Net 세그멘테이션 모델을 통합하여 뇌 CT 영상 입력에 따른 자동 분석 및 시각화 기능을 구현했습니다.
-
-### 전체 진단 처리 흐름
-
-1. 뇌 CT 이미지 입력
-2. 영상 전처리 및 모델 입력 데이터 생성
-3. CNN 기반 정상·출혈성·허혈성 분류
-4. U-Net 기반 병변 영역 추출
-5. 병변 오버레이 시각화
-6. 허혈성 병변 면적 비율 및 출혈량 계산
-7. 분석 결과를 GUI에 출력
-
-(CT 이미지 입력부터 최종 분석 결과 출력까지의 전체 처리 흐름도)
-
-### 병변 영역 추출 및 시각화
-
-- CT 이미지에서 병변 영역 추출
-- 예측 마스크를 원본 CT 영상에 오버레이
-- 실제 병변 위치와 모델 예측 결과 비교
-
-(원본 CT / 예측 마스크 / 오버레이 결과 이미지)
-
-### 정량 분석 결과
-
-- **허혈성:** 전체 뇌 실질 면적 대비 병변 면적 비율 환산 및 진행 단계 판정
-- **출혈성:** 병변 영역 기반 출혈량(cc) 계산 및 중증도 판정
-
-(허혈성 병변 면적 및 비율 계산 결과 화면)
-
-(출혈량 계산 결과 및 중증도 판정 화면)
-
----
-
-## 🏗️ System Architecture
-
-<img width="662" height="487" alt="image" src="https://github.com/user-attachments/assets/b29e241a-02bf-4950-b842-8834754a6f86" />
-
-뇌 CT 입력 영상에 대해 분류 모델과 세그멘테이션 모델을 거쳐 병변 시각화와 정량 지표를 도출하고 PyQt5 GUI로 전달하는 분석 파이프라인 구조입니다.
-
-- **분류 파이프라인:** CNN 기반 모델(ResNeXt50_32x4d)을 통한 정상·출혈성·허혈성 뇌졸중 자동 분류
-- **세그멘테이션 파이프라인:** U-Net(ResNet34) 기반 뇌 CT 병변 영역 추출 및 오버레이 시각화
-- **정량 분석 및 GUI:** 허혈성 병변 면적 비율 및 진행 단계 산출, 출혈량(cc) 계산 및 PyQt5 화면 출력
-
-(전체 시스템 아키텍처 이미지: CT 입력, 전처리, CNN, U-Net, 정량 분석, GUI 간 연결 관계)
-
 ---
 
 ## 🖼️ UI & Visualization
@@ -335,9 +202,6 @@ transform_val = transforms.Compose([
 
 <img width="972" height="327" alt="image" src="https://github.com/user-attachments/assets/3e9dbbce-1fe3-414e-b3ce-251ad68758b4" />
 
-(정상·허혈성·출혈성 결과 화면을 한눈에 비교할 수 있는 UI 이미지)
-
----
 
 ## 💡 Motivation & Expected Impact
 
