@@ -34,7 +34,8 @@
 
 ---
 
-## 📊 Dataset & Workflow
+## 📊 Dataset 
+<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
 Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미지를 활용해 전처리, 모델 학습, 그리고 PyQt5 GUI 기반 진단 흐름까지 이어지도록 구성했습니다.
 
@@ -64,12 +65,16 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 
 진단 보조 과정에서 의료진이 CT 영상과 분석 결과를 직관적으로 확인할 수 있도록 PyQt5 기반 데스크톱 화면과 세부 분석 기준을 구성했습니다.
 
-<!-- 실제 UI 화면 및 세부기능 이미지 삽입 -->
-
 - **메인 입력 화면 (`StrokeDiagnosisUI`):** 환자 번호 및 CT 촬영일 입력, CT 이미지 불러오기(`QFileDialog`), AI 진단 시작 버튼 및 안내 영역 구성
-- **AI 진단 결과 화면 (`DiagnosisResultWindow`):** 좌측 CT/오버레이 이미지 표시 영역과 우측 환자 정보, 진단명, 출혈량(`cc`) 및 진행도 프로그레스 바 구성
+
+<img width="475" height="340" alt="image" src="https://github.com/user-attachments/assets/bbdf5d18-b453-48c9-a4ec-fc480d4b5dcd" />
+
+- **AI 진단 결과 화면 (`DiagnosisResultWindow`):** 
 - **허혈성(뇌경색) 분석 기준:** 전체 뇌 실질 면적 대비 병변 면적 비율 환산 및 진행 단계(경미 `0~4%`, 중등도 `4~8%`, 중증 `8% 이상`) 판정
+- <img width="966" height="322" alt="image" src="https://github.com/user-attachments/assets/ae57ef8c-b4fb-466c-b388-fac2a222defe" />
+
 - **출혈성 분석 지표:** 병변 영역 기반 출혈량(cc) 계산 및 중증도 판정 결과 표시
+<img width="972" height="327" alt="image" src="https://github.com/user-attachments/assets/3e9dbbce-1fe3-414e-b3ce-251ad68758b4" />
 
 ---
 
