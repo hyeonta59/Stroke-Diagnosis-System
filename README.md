@@ -18,7 +18,7 @@
 ## 🛠️ Tech Stack
 
 | 구분 | 기술 |
-| --- | --- |
+|---|---|
 | **Language & DL** | Python, PyTorch, torchvision, Segmentation Models PyTorch (SMP) |
 | **Vision & Math** | OpenCV, NumPy, SciPy (ConvexHull), Albumentations |
 | **GUI & Tools** | PyQt5, Google Colab, VS Code, Jupyter Notebook, Git, GitHub |
@@ -42,7 +42,7 @@
 팀원별 역할을 분담하여 뇌졸중 분류, 병변 세그멘테이션, 정량 분석 및 GUI 통합 기능을 개발했습니다.
 
 | 구분 | 담당 업무 |
-| --- | --- |
+|---|---|
 | **본인** | 이미지 전처리, U-Net 세그멘테이션 모델 개발 및 학습, PyQt5 UI 설계 및 구현, 모델 연동 |
 | **팀원** | CNN 기반 뇌졸중 분류 모델 개발 및 학습 |
 | **팀원** | 출혈성·허혈성 뇌졸중 분석 기준 및 판정 로직 설정 |
@@ -63,25 +63,29 @@
 
 ## 📊 Dataset
 
-Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미지를 활용해 전처리, 모델 학습, PyQt5 GUI 기반 진단 흐름까지 이어지도록 구성했습니다.
+Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상과 병변 오버레이 이미지를 활용했습니다.
 
 ### 데이터셋 구성
 
-- **분류/전체 CT 데이터셋 (총 6,653장):** 정상 4,428장, 출혈성 1,094장, 허혈성 1,131장
-- **병변 분할 활용 데이터:** 허혈성·출혈성 CT 이미지 2,223장 및 대응 오버레이 이미지 2,223장
+| 구분 | 이미지 수 |
+|---|---:|
+| 정상 (Normal) | 4,427장 |
+| 출혈성 (Bleeding) | 1,093장 |
+| 허혈성 (Ischemia) | 1,130장 |
+| **전체 분류 데이터** | **6,650장** |
+| 세그멘테이션 활용 CT 이미지 | 2,223장 |
+| 세그멘테이션 활용 오버레이 이미지 | 2,223장 |
 
 ### 데이터셋 상세 정보
 
 | 항목 | 내용 |
-| --- | --- |
+|---|---|
 | **데이터 출처** | Kaggle Brain Stroke CT Dataset |
-| **전체 이미지 수** | 6,653장 |
-| **정상 이미지** | 4,428장 |
-| **출혈성 이미지** | 1,094장 |
-| **허혈성 이미지** | 1,131장 |
-| **세그멘테이션 활용 데이터** | CT 이미지 2,223장, 오버레이 이미지 2,223장 |
-| **원본 이미지 크기** | 512×512 |
-| **모델 입력 이미지 크기** | 256×256 |
+| **분류 모델 입력 크기** | 512×512 |
+| **세그멘테이션 모델 입력 크기** | 256×256 |
+| **세그멘테이션 데이터 분리** | 학습 1,778장 / 검증 445장 |
+
+<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
 ---
 
@@ -102,8 +106,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - 추출한 병변 영역을 이진 마스크(Binary Mask)로 변환
 - CT 영상과 병변 마스크의 대응 관계 유지
 
-(HSV 색상 범위 설정 또는 원본 오버레이와 추출된 이진 마스크 비교 이미지 삽입)
-
 ### 3. 이미지 크기 조정 및 데이터 변환
 
 - 원본 이미지 크기: 512×512
@@ -111,8 +113,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - CT 이미지: `INTER_LINEAR` 보간법 적용
 - 병변 마스크: `INTER_NEAREST` 보간법 적용
 - CT 이미지와 마스크를 모델 입력 형태에 맞게 변환
-
-<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
 ### 4. 학습 및 검증 데이터 분리
 
@@ -122,22 +122,9 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - 데이터 분리 비율: 80:20
 - Random Seed: `42`
 
-```python
-train_size = int(0.8 * len(dataset))
-val_size = len(dataset) - train_size
-
-train_dataset, val_dataset = torch.utils.data.random_split(
-    dataset,
-    [train_size, val_size],
-    generator=torch.Generator().manual_seed(42)
-)
-```
-
 ---
 
 ## 🧠 Model Architecture
-
-<img width="662" height="487" alt="image" src="https://github.com/user-attachments/assets/b29e241a-02bf-4950-b842-8834754a6f86" />
 
 ### 1. CNN 기반 뇌졸중 분류 모델
 
@@ -175,6 +162,8 @@ train_dataset, val_dataset = torch.utils.data.random_split(
 - HSV 색상 범위 기반 병변 마스크 추출
 - 뇌 실질 대비 병변 픽셀 비율 계산
 
+**병변 면적 비율 계산식**
+
 \[
 \text{병변 면적 비율(\%)} =
 \frac{\text{병변 픽셀 수}}{\text{뇌 실질 픽셀 수}}
@@ -192,14 +181,21 @@ train_dataset, val_dataset = torch.utils.data.random_split(
 개별 출혈 병변을 분리한 후 Convex Hull 기반 외곽 분석과 장축·단축 측정을 통해 ABC/2 방식으로 출혈량을 추정합니다.
 
 - Connected Components를 이용한 개별 병변 분리
-- Convex Hull 기반 병변 외곽 및 장축(A) 측정
-- 장축에 수직인 방향의 교차점을 이용한 단축(B) 측정
-- 픽셀 간격을 적용한 길이 변환 및 C축 추정
-- 개별 병변 부피 합산 및 전체 출혈량 계산
+- Convex Hull 기반 병변 외곽 분석
+- 장축(A)과 이에 수직인 단축(B) 측정
+- 픽셀 간격을 적용한 길이 단위 변환
+- ABC/2 방식으로 개별 병변 부피 계산 및 합산
+
+**출혈량 계산식**
 
 \[
 V = \frac{A \times B \times C}{2}
 \]
+
+- \(A\): 병변의 장축 길이
+- \(B\): 장축에 수직인 단축 길이
+- \(C\): 병변의 높이(깊이)
+- \(V\): 추정 출혈량
 
 | 총 출혈량 | 판정 |
 |---|---|
@@ -207,17 +203,19 @@ V = \frac{A \times B \times C}{2}
 | 15cc 초과 ~ 30cc 이하 | 중등도 |
 | 30cc 초과 | 중증 |
 
-(뇌 실질 및 병변 마스크 추출 이미지 삽입)
+**허혈성 병변 분석 결과**
 
-(출혈 병변의 장축·단축 측정 및 부피 계산 이미지 삽입)
+<img width="966" height="322" alt="image" src="https://github.com/user-attachments/assets/ae57ef8c-b4fb-466c-b388-fac2a222defe" />
+
+**출혈성 병변 분석 결과**
+
+<img width="972" height="327" alt="image" src="https://github.com/user-attachments/assets/3e9dbbce-1fe3-414e-b3ce-251ad68758b4" />
 
 ---
 
 ## 🏋️ Model Training
 
-U-Net 기반 병변 세그멘테이션 모델의 학습을 위해 전처리된 CT 영상과 대응되는 병변 마스크 데이터를 활용했습니다.
-
-### Training Configuration
+### U-Net Training Configuration
 
 | 항목 | 설정 |
 |---|---|
@@ -248,19 +246,26 @@ U-Net 기반 병변 세그멘테이션 모델의 학습을 위해 전처리된 C
 5. 검증 Dice Score가 개선될 때 모델 가중치 저장
 6. 학습된 모델 가중치를 불러와 예측 결과 시각화
 
-(실제 학습 Loss 그래프 또는 Epoch별 Validation Dice 그래프 삽입)
+<img width="796" height="552" alt="image" src="https://github.com/user-attachments/assets/94cc5e7f-0343-4507-aae8-6d2b30af93eb" />
 
 ---
 
 ## 📈 Model Performance
 
-CNN 분류 모델과 U-Net 병변 세그멘테이션 모델의 평가 결과를 구분하여 정리했습니다.
+CNN 분류 모델과 U-Net 병변 세그멘테이션 모델의 평가 결과입니다.
 
 ### 1. CNN Classification Performance
 
-CNN 분류 모델은 팀원이 개발한 모델로, 정상·출혈성·허혈성 뇌졸중 분류를 담당합니다.
+CNN 분류 모델은 정상·출혈성·허혈성 뇌졸중을 분류하며, 검증 데이터 1,330장을 기준으로 평가했습니다.
 
-(실제 Accuracy, Precision, Recall, F1-Score 및 Confusion Matrix 결과 삽입)
+| Class | Precision | Recall | F1-Score | Support |
+|---|---:|---:|---:|---:|
+| Normal | 0.97 | 0.92 | 0.94 | 885 |
+| Bleeding | 0.94 | 0.93 | 0.94 | 219 |
+| Ischemia | 0.74 | 0.90 | 0.81 | 226 |
+| **Accuracy** | | | **0.92** | **1,330** |
+| Macro Avg | 0.88 | 0.92 | 0.90 | 1,330 |
+| Weighted Avg | 0.92 | 0.92 | 0.92 | 1,330 |
 
 ### 2. U-Net Segmentation Performance
 
@@ -275,14 +280,6 @@ U-Net 세그멘테이션 모델의 검증 데이터 평가 결과입니다.
 - 검증 데이터 445장을 기준으로 평가
 - Epoch 20에서 가장 높은 Validation Dice Score 기록
 - 이후 검증 성능 개선이 일정 기간 나타나지 않아 Epoch 200에서 학습 종료
-
-(실제 CT 영상, Ground Truth Mask, Prediction Overlay 비교 이미지 삽입)
-
-**예측 결과 시각화 구성**
-- Input CT: 원본 뇌 CT 영상
-- Ground Truth Mask: 정답 병변 마스크
-- Prediction Overlay: 모델 예측 병변 영역
-- Dice Score: 예측 마스크와 정답 마스크 간 유사도
 
 ---
 
@@ -300,14 +297,10 @@ U-Net 세그멘테이션 모델의 검증 데이터 평가 결과입니다.
 
 ### 2. AI 진단 결과 화면 (`DiagnosisResultWindow`)
 
-#### 정상 판별 결과
-
-(정상 CT 입력 시 정상으로 판별된 결과 화면 삽입)
-
 #### 허혈성(뇌경색) 분석 결과
 
 - 전체 뇌 실질 면적 대비 병변 면적 비율 환산
-- 진행 단계: 경미 `0~4%`, 중등도 `4~8%`, 중증 `8% 이상`
+- 진행 단계: 경미, 중등도, 중증으로 구분
 
 <img width="966" height="322" alt="image" src="https://github.com/user-attachments/assets/ae57ef8c-b4fb-466c-b388-fac2a222defe" />
 
