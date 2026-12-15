@@ -47,8 +47,6 @@
 | **팀원 2** | 출혈성·허혈성 뇌졸중 분석 기준 및 판정 로직 설정 |
 | **팀원 3** | (실제 담당 팀원의 역할 및 구현 기능 작성) |
 
-(팀원별 실제 이름 또는 담당 기능 추가)
-
 ---
 
 ## 📊 Dataset
@@ -59,10 +57,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 
 - **분류/전체 CT 데이터셋 (총 6,653장):** 정상(병변 없음) 4,428장, 출혈성(명확한 출혈 부위 존재) 1,094장, 허혈성(뇌 혈류 차단 부위 존재) 1,131장
 - **병변 분할/전처리 활용 데이터:** 허혈성·출혈성 CT 이미지 2,223장 및 오버레이 이미지 2,223장
-
-(데이터셋 원본 이미지 예시: 정상, 출혈성, 허혈성 CT 이미지 각 1장씩)
-
-(데이터셋 클래스별 이미지 수를 보여주는 막대그래프 또는 데이터 분포 표)
 
 ### 데이터셋 상세 정보
 
@@ -110,8 +104,25 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - 학습 데이터와 검증 데이터 비율: 80:20
 - Random Seed: `42`
 - 학습 및 검증 데이터셋 구성
-<img width="847" height="450" alt="image" src="https://github.com/user-attachments/assets/dc41c2dd-8726-4e1e-b1c7-a685afc9d815" />
 
+```python
+train_paths, val_paths, train_labels, val_labels = train_test_split(
+    image_paths, labels, test_size=0.2, random_state=42, stratify=labels
+)
+transform_train = transforms.Compose([
+    transforms.Resize((256, 256)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(10),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+])
+
+transform_val = transforms.Compose([
+    transforms.Resize((256, 256)),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+])
+```
 ---
 
 ## 🧠 Model Architecture
