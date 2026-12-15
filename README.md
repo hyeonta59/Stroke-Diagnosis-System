@@ -100,7 +100,7 @@ Kaggle Brain Stroke CT Dataset의 뇌 CT 영상과 병변 오버레이 이미지
 
 ## 🔄 Data Preprocessing
 
-뇌 CT 영상과 병변 오버레이 이미지가 세그멘테이션 모델 학습에 활용될 수 있도록 전처리를 수행했습니다.
+뇌 CT 이미지와 병변 오버레이 이미지가 세그멘테이션 모델 학습에 활용될 수 있도록 전처리를 수행했습니다.
 
 ### 1. CT 이미지 및 오버레이 데이터 구성
 
@@ -254,32 +254,16 @@ CNN 분류 모델과 U-Net 세그멘테이션 모델의 평가 결과를 구분�
 
 ### 1. CNN Classification Performance
 
-팀원이 개발한 CNN 분류 모델의 검증 데이터 1,330장에 대한 평가 결과입니다.
-
-| Class | Precision | Recall | F1-Score | Support |
-|---|---:|---:|---:|---:|
-| Normal | 0.97 | 0.92 | 0.94 | 885 |
-| Bleeding | 0.94 | 0.93 | 0.94 | 219 |
-| Ischemia | 0.74 | 0.90 | 0.81 | 226 |
-| **Accuracy** | | | **0.92** | **1,330** |
-| Macro Avg | 0.88 | 0.92 | 0.90 | 1,330 |
-| Weighted Avg | 0.92 | 0.92 | 0.92 | 1,330 |
+| Evaluation Metric | Result |
+|---|---:|
+| F1-Score (Macro Avg) | **0.90** |
 
 ### 2. U-Net Segmentation Performance
 
-본인이 개발한 U-Net 세그멘테이션 모델의 검증 데이터 평가 결과입니다.
-
 | Evaluation Metric | Result |
 |---|---:|
-| Best Validation Dice Score | **0.8059** |
-| Validation IoU | **0.6778** |
-| Best Validation Epoch | **20** |
-
-- 검증 데이터 445장을 기준으로 평가
-- Epoch 20에서 가장 높은 Validation Dice Score 기록
-- 이후 검증 성능 개선이 일정 기간 나타나지 않아 Epoch 200에서 학습 종료
-
----
+| F1-Score (Dice Score) | **0.8059** |
+| IoU | **0.6778** |
 
 ## 🖼️ UI & Visualization
 
