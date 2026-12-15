@@ -10,7 +10,7 @@
 
 - **개발 기간:** 2025.03.05 – 2025.06.25
 - **개발 인원:** 팀 프로젝트
-- **담당 역할:** 뇌 CT 영상 전처리, U-Net 기반 병변 세그멘테이션 모델 개발·학습, PyQt5 UI 디자인 및 시스템 설계, 모델 연동
+- **담당 역할:** 이미지 전처리, U-Net 기반 병변 세그멘테이션 모델 개발·학습, PyQt5 UI 디자인 및 시스템 설계, 모델 연동
 - **주요 기능:** 뇌졸중 유형 자동 분류, 병변 세그멘테이션 및 오버레이 시각화, 허혈성 병변 면적 비율 산출, 출혈량(cc) 계산 및 중증도 판정, PyQt5 기반 진단 보조 GUI
 
 ---
@@ -27,9 +27,9 @@
 
 ## 💡 Contribution
 
-프로젝트에서 **뇌 CT 영상 전처리 파이프라인 구축, U-Net 세그멘테이션 모델 개발·학습, PyQt5 데스크톱 UI 설계 및 모델 연동**을 담당했습니다. 분류·분할·정량화 연산 결과가 직관적인 화면에 연결되도록 구성했습니다.
+프로젝트에서 **이미지 전처리 파이프라인 구축, U-Net 세그멘테이션 모델 개발·학습, PyQt5 데스크톱 UI 설계 및 모델 연동**을 담당했습니다. 분류·분할·정량화 연산 결과가 직관적인 화면에 연결되도록 구성했습니다.
 
-- **영상 전처리 파이프라인:** HSV 기반 오버레이 마스크 추출, 256×256 크기 리사이즈(`INTER_NEAREST` / `INTER_LINEAR`) 및 학습/검증(80:20, `seed=42`) 데이터셋 파이프라인 구축
+- **이미지 전처리 파이프라인:** HSV 기반 오버레이 마스크 추출, 256×256 크기 리사이즈(`INTER_NEAREST` / `INTER_LINEAR`) 및 학습/검증(80:20, `seed=42`) 데이터셋 파이프라인 구축
 - **병변 세그멘테이션 모델:** U-Net(`resnet34` 인코더, `BCEWithLogitsLoss + Dice Loss`, `Adam`) 기반 뇌 CT 병변 영역 분할 모델 개발 및 학습 수행
 - **UI 설계 및 모델 연동:** PyQt5 기반 메인 입력 화면 및 AI 진단 결과 화면 UI 디자인 시스템 설계, 분석 모델과 화면 간 연동 구현
 - **시스템 통합:** CT 이미지 입력부터 모델 추론, 병변 분석 결과 출력까지 이어지는 진단 흐름 구현
@@ -42,7 +42,7 @@
 
 | 구분 | 담당 업무 |
 | --- | --- |
-| **본인** | CT 영상 전처리, U-Net 세그멘테이션 모델 개발 및 학습, PyQt5 UI 설계 및 구현, 모델 연동 |
+| **본인** | 이미지 전처리, U-Net 세그멘테이션 모델 개발 및 학습, PyQt5 UI 설계 및 구현, 모델 연동 |
 | **팀원 1** | CNN 기반 뇌졸중 분류 모델 개발 및 학습 |
 | **팀원 2** | 출혈성·허혈성 뇌졸중 분석 기준 및 판정 로직 설정 |
 | **팀원 3** | (실제 담당 팀원의 역할 및 구현 기능 작성) |
@@ -108,7 +108,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 
 <img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
-
 ### 4. 학습 및 검증 데이터 분리
 
 - 학습 데이터와 검증 데이터 비율: 80:20
@@ -133,6 +132,7 @@ transform_val = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
 ])
 ```
+
 ---
 
 ## 🧠 Model Architecture
@@ -148,7 +148,6 @@ transform_val = transforms.Compose([
 - **목적:** 정상·출혈성·허혈성 뇌졸중 분류
 - **주요 기능:** 입력된 CT 영상의 뇌졸중 유형 판별
 
-
 ### 2. U-Net 기반 병변 세그멘테이션 모델
 
 <img width="726" height="257" alt="image" src="https://github.com/user-attachments/assets/5b2e1c10-7b8f-4b12-baac-f34ecaeb395b" />
@@ -161,12 +160,101 @@ transform_val = transforms.Compose([
 - **목적:** 뇌 CT 영상 내 병변 영역 추출
 - **주요 기능:** 병변 위치 탐지, 영역 분할 및 오버레이 시각화
 
-
 ### 3. 정량 분석 및 결과 처리
 
 - **허혈성 분석:** 병변 면적 비율 계산 및 진행 단계 판정
 - **출혈성 분석:** 병변 영역 기반 출혈량(cc) 계산 및 중증도 판정
 - **결과 제공:** 분석 결과를 PyQt5 GUI로 전달
+
+#### 허혈성 병변 면적 분석
+
+허혈성 병변은 뇌 실질 영역과 병변 영역을 구분한 뒤, 각 영역의 픽셀 수를 이용해 병변 면적 비율을 계산합니다.
+
+\[
+\text{병변 면적 비율(\%)} =
+\frac{\text{병변 픽셀 수}}{\text{뇌 실질 픽셀 수}}
+\times 100
+\]
+
+- 뇌 CT 영상에서 뇌 실질 영역 추출
+- 색상 범위를 이용한 병변 영역 분리
+- 병변 픽셀 수와 뇌 실질 픽셀 수 계산
+- 계산된 면적 비율을 기준으로 중증도 판정
+
+#### 출혈성 병변 부피 분석
+
+출혈성 병변은 개별 병변 영역을 분리하고, Convex Hull을 이용해 병변의 외곽과 장축·단축을 분석한 뒤 ABC/2 방식을 적용하여 출혈량을 추정합니다.
+
+\[
+\text{출혈 부피} = \frac{A \times B \times C}{2}
+\]
+
+- Connected Components를 활용한 개별 병변 영역 분리
+- Convex Hull을 활용한 병변 외곽 분석
+- 장축(A), 단축(B) 및 C축을 이용한 부피 추정
+- 개별 병변 부피를 합산하여 전체 출혈량 계산
+
+(실제 출혈량 계산 코드 또는 병변별 측정 과정 이미지 삽입 가능)
+
+---
+
+## 🏋️ Model Training
+
+U-Net 기반 병변 세그멘테이션 모델의 학습을 위해 전처리된 CT 영상과 대응되는 병변 마스크 데이터를 활용했습니다.
+
+### Training Configuration
+
+| 항목 | 설정 |
+|---|---|
+| Model | U-Net |
+| Encoder | ResNet34 |
+| Input Size | 256×256 |
+| Train / Validation Split | 80:20 |
+| Random Seed | `42` |
+| Loss Function | BCEWithLogitsLoss + Dice Loss |
+| Optimizer | Adam |
+| Epoch | (실제 학습 Epoch 입력) |
+| Batch Size | (실제 Batch Size 입력) |
+| Learning Rate | (실제 Learning Rate 입력) |
+
+### Training Process
+
+1. 전처리된 CT 영상과 병변 마스크 데이터 준비
+2. 학습 데이터와 검증 데이터 분리
+3. U-Net 모델 학습 및 가중치 업데이트
+4. 검증 데이터를 활용한 학습 결과 확인
+5. 학습된 모델 가중치 저장 및 GUI 연동
+
+(Train Loss 및 Validation Loss 그래프 삽입 - 실제 학습 기록이 있는 경우)
+
+---
+
+## 📈 Model Performance
+
+CNN 분류 모델과 U-Net 병변 세그멘테이션 모델의 성능을 각각 평가했습니다.
+
+### 1. CNN Classification Performance
+
+| Evaluation Metric | Result |
+|---|---|
+| Accuracy | (실제 측정값 입력) |
+| Precision | (실제 측정값 입력) |
+| Recall | (실제 측정값 입력) |
+| F1-Score | (실제 측정값 입력) |
+
+(Confusion Matrix 또는 CNN 성능 평가 결과 이미지 삽입)
+
+### 2. U-Net Segmentation Performance
+
+| Evaluation Metric | Result |
+|---|---|
+| Dice Score | (실제 측정값 입력) |
+| IoU | (실제 측정값 입력) |
+| Validation Loss | (실제 측정값 입력) |
+
+(실제 CT 영상, 정답 마스크, 모델 예측 마스크 비교 이미지 삽입)
+
+※ 실제 측정 및 확인된 평가 결과만 기재합니다.
 
 ---
 
@@ -202,7 +290,6 @@ transform_val = transforms.Compose([
 
 <img width="972" height="327" alt="image" src="https://github.com/user-attachments/assets/3e9dbbce-1fe3-414e-b3ce-251ad68758b4" />
 
-
 ## 💡 Motivation & Expected Impact
 
 뇌졸중은 신속하고 정확한 초기 진단이 환자의 예후를 좌우하므로, 분류부터 병변 분할과 정량 수치 제공까지 한 번에 지원하는 진단 보조 도구를 구현하고자 했습니다.
@@ -230,3 +317,4 @@ Stroke-Diagnosis-System/
 └── STROKE_1.0.0v.py
 ```
 
+※ 본 프로젝트는 의료 영상 분석 및 진단 보조를 목적으로 개발한 프로젝트이며, 실제 의료진의 진단을 대체하지 않습니다.
