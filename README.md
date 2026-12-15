@@ -53,8 +53,6 @@
 
 ## 📊 Dataset
 
-<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
-
 Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미지를 활용해 전처리, 모델 학습, 그리고 PyQt5 GUI 기반 진단 흐름까지 이어지도록 구성했습니다.
 
 ### 데이터셋 구성
@@ -89,8 +87,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - HSV 색상 공간을 활용한 병변 마스크 추출
 - CT 이미지와 병변 마스크 간 대응 관계 유지
 
-(원본 CT 이미지와 대응되는 오버레이 이미지 비교)
-
 ### 2. 병변 마스크 추출
 
 - HSV 색상 범위를 이용한 오버레이 영역 추출
@@ -99,8 +95,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 
 (HSV 색상 범위에 따른 마스크 추출 과정 또는 추출 전후 이미지)
 
-(원본 CT 이미지 / 오버레이 이미지 / 추출된 병변 마스크 비교)
-
 ### 3. 이미지 크기 조정 및 데이터 변환
 
 - 이미지 크기: 256×256
@@ -108,17 +102,15 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - 병변 마스크: `INTER_NEAREST`
 - 모델 입력 형태에 맞게 이미지 데이터 변환
 
-(전처리 전후 CT 이미지 비교)
+<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
-(전처리 전후 마스크 이미지 비교)
 
 ### 4. 학습 및 검증 데이터 분리
 
 - 학습 데이터와 검증 데이터 비율: 80:20
 - Random Seed: `42`
 - 학습 및 검증 데이터셋 구성
-
-(학습 데이터와 검증 데이터 분리 결과 또는 데이터 구성 표)
+<img width="847" height="450" alt="image" src="https://github.com/user-attachments/assets/dc41c2dd-8726-4e1e-b1c7-a685afc9d815" />
 
 ---
 
@@ -126,20 +118,19 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 
 <img width="662" height="487" alt="image" src="https://github.com/user-attachments/assets/b29e241a-02bf-4950-b842-8834754a6f86" />
 
-뇌 CT 입력 영상에 대해 분류 모델과 세그멘테이션 모델을 거쳐 병변 시각화와 정량 지표를 도출하고 PyQt5 GUI로 전달하는 분석 파이프라인 구조입니다.
-
 ### 1. CNN 기반 뇌졸중 분류 모델
+
+<img width="948" height="498" alt="image" src="https://github.com/user-attachments/assets/c5097acc-4f5c-42c9-b76e-90bb76319f76" />
 
 - **모델:** ResNeXt50_32x4d
 - **담당:** 팀원
 - **목적:** 정상·출혈성·허혈성 뇌졸중 분류
 - **주요 기능:** 입력된 CT 영상의 뇌졸중 유형 판별
 
-(CNN 모델 전체 구조 또는 네트워크 아키텍처 이미지)
-
-(정상·출혈성·허혈성 클래스별 분류 결과 예시)
 
 ### 2. U-Net 기반 병변 세그멘테이션 모델
+
+<img width="726" height="257" alt="image" src="https://github.com/user-attachments/assets/5b2e1c10-7b8f-4b12-baac-f34ecaeb395b" />
 
 - **모델:** U-Net
 - **Encoder:** ResNet34
@@ -149,9 +140,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상 및 오버레이 이미�
 - **목적:** 뇌 CT 영상 내 병변 영역 추출
 - **주요 기능:** 병변 위치 탐지, 영역 분할 및 오버레이 시각화
 
-(U-Net 모델 구조도)
-
-(인코더와 디코더 구조 및 skip connection 설명 이미지)
 
 ### 3. 정량 분석 및 결과 처리
 
@@ -367,4 +355,3 @@ Stroke-Diagnosis-System/
 └── STROKE_1.0.0v.py
 ```
 
-(실제 보유한 학습 코드, 노트북, 결과 이미지, 실험 자료 등을 추가한다면 해당 파일과 폴더 구조를 반영)
