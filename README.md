@@ -211,7 +211,7 @@ Kaggle Brain Stroke CT Dataset의 뇌 CT 영상과 병변 오버레이 이미지
 
 ## 🏋️ Model Training
 
-본인이 담당한 U-Net 기반 병변 세그멘테이션 모델의 학습 설정과 과정을 정리했습니다.
+U-Net 기반 병변 세그멘테이션 모델의 학습 설정과 과정을 정리했습니다.
 
 ### U-Net Training Configuration
 
