@@ -63,6 +63,8 @@
 
 ## 📊 Dataset
 
+<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
+
 Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상과 병변 오버레이 이미지를 활용했습니다.
 
 ### 데이터셋 구성
@@ -84,8 +86,6 @@ Kaggle Brain Stroke CT Dataset 기반의 뇌 CT 영상과 병변 오버레이 �
 | **분류 모델 입력 크기** | 512×512 |
 | **세그멘테이션 모델 입력 크기** | 256×256 |
 | **세그멘테이션 데이터 분리** | 학습 1,778장 / 검증 445장 |
-
-<img width="835" height="310" alt="image" src="https://github.com/user-attachments/assets/567f5f16-438b-444f-9abd-4f2f7ca0445e" />
 
 ---
 
